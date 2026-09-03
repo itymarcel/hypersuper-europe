@@ -2,8 +2,12 @@
 <html lang="en">
   <head>
     <title>Marcel's Work</title>
-    <base href="https://www.hypersuper.uk/marcel/" />
-    <!-- <base href="http://localhost:8080" /> -->
+    <script>
+      // Keep relative assets working when the production folder is opened without its slash.
+      if (location.protocol !== 'file:' && location.pathname === '/marcel') {
+        location.replace(`${location.pathname}/${location.search}${location.hash}`);
+      }
+    </script>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -23,14 +27,80 @@
   </head>
   <body>
     <div class="text">
-      Hello and thanks for coming. This shows a selection of my work in no specific order. Some of the images can be clicked<span class='clickable legend'></span>.<br/> Types of work are 💍physical objects, 🥁music, 📸 photography, 💽software, 🎥video, 🪃motion graphics, ♣︎graphic design and  websites xx
-      <div class="">
-        <a href="https://www.instagram.com/itisfinji" target="_blank">instagram</a> / 
-        <a href="https://www.hypersuper.uk"  target="_blank">hypersuper</a> /
-        <a href="https://www.soundcloud.com/finji-1"  target="_blank">soundcloud</a> / 
-        <a href="https://open.spotify.com/artist/7kp1fXqcsFWHd0L2gQFrxc?si=hCG9lwx-Rwqu4uEw7rxQVg"  target="_blank">spotify</a> / 
-        <a href="https://github.com/itymarcel/"  target="_blank">github</a> / 
-        <a href="https://www.linkedin.com/in/marcel-finji-mueller/"  target="_blank">linkedin</a>
+      <div class='header-info'>
+        <div class="header-time">
+          <span id="time"></span>
+          <span id="weather" aria-label="Current weather" title="Current weather"></span>
+        </div>
+        <script>
+          const timeElement = document.getElementById('time');
+          const weatherElement = document.getElementById('weather');
+
+          function updateTime() {
+            timeElement.textContent = new Intl.DateTimeFormat('en-GB', {
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hour12: false, timeZoneName: 'short'
+            }).format(new Date());
+          }
+
+          updateTime();
+          setInterval(updateTime, 1000);
+
+          const weatherEmoji = {
+            0: ['☀️', 'Clear sky'],
+            1: ['🌤️', 'Mainly clear'],
+            2: ['⛅', 'Partly cloudy'],
+            3: ['☁️', 'Overcast'],
+            45: ['🌫️', 'Fog'], 48: ['🌫️', 'Rime fog'],
+            51: ['🌦️', 'Light drizzle'], 53: ['🌦️', 'Drizzle'], 55: ['🌧️', 'Heavy drizzle'],
+            56: ['🌧️', 'Freezing drizzle'], 57: ['🌧️', 'Heavy freezing drizzle'],
+            61: ['🌧️', 'Light rain'], 63: ['🌧️', 'Rain'], 65: ['🌧️', 'Heavy rain'],
+            66: ['🌧️', 'Freezing rain'], 67: ['🌧️', 'Heavy freezing rain'],
+            71: ['🌨️', 'Light snow'], 73: ['🌨️', 'Snow'], 75: ['❄️', 'Heavy snow'], 77: ['❄️', 'Snow grains'],
+            80: ['🌦️', 'Light rain showers'], 81: ['🌧️', 'Rain showers'], 82: ['🌧️', 'Heavy rain showers'],
+            85: ['🌨️', 'Light snow showers'], 86: ['❄️', 'Heavy snow showers'],
+            95: ['⛈️', 'Thunderstorm'], 96: ['⛈️', 'Thunderstorm with hail'], 99: ['⛈️', 'Thunderstorm with heavy hail']
+          };
+
+          function loadWeather({ latitude, longitude }) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code,is_day&timezone=auto`;
+
+            fetch(url)
+              .then(response => response.ok ? response.json() : Promise.reject())
+              .then(data => {
+                const isClearNight = data.current.weather_code === 0 && data.current.is_day === 0;
+                const [emoji, description] = isClearNight
+                  ? ['🌙', 'Clear night']
+                  : (weatherEmoji[data.current.weather_code] || ['🌡️', 'Current weather']);
+                weatherElement.textContent = emoji;
+                weatherElement.title = description;
+                weatherElement.setAttribute('aria-label', description);
+              })
+              .catch(() => {});
+          }
+
+          // IP-based location avoids requesting browser location permission.
+          fetch('https://ipapi.co/json/')
+            .then(response => response.ok ? response.json() : Promise.reject())
+            .then(location => {
+              if (typeof location.latitude === 'number' && typeof location.longitude === 'number') {
+                loadWeather(location);
+              }
+            })
+            .catch(() => {});
+        </script>
+        <div class="">
+          <a href="https://www.instagram.com/itisfinji" target="_blank">instagram</a> / 
+          <a href="https://www.hypersuper.uk"  target="_blank">hypersuper</a> /
+          <a href="https://www.soundcloud.com/finji-1"  target="_blank">soundcloud</a> / 
+          <a href="https://open.spotify.com/artist/7kp1fXqcsFWHd0L2gQFrxc?si=hCG9lwx-Rwqu4uEw7rxQVg"  target="_blank">spotify</a> / 
+          <a href="https://github.com/itymarcel/"  target="_blank">github</a> / 
+          <a href="https://www.linkedin.com/in/marcel-finji-mueller/"  target="_blank">linkedin</a>
+        </div>
+      </div>
+      <br/>
+      <div class='header-info-description'>
+        A selection of various projects across design, software engineering, sound and music. Some of the images/videos can be clicked. They're marked with a coloured dot. 
       </div>
     </div>
 
@@ -72,6 +142,14 @@
       <div><img class="lozad" loading="lazy" decoding="async" alt="VR 1" data-src="work/02-1.jpg" /></div>
       <div><img class="lozad" loading="lazy" decoding="async" alt="VR 2" data-src="work/01-2.jpg" /></div>
       <div><img class="lozad" loading="lazy" decoding="async" alt="VR 3" data-src="work/03-2.jpg" /></div>
+    </div>
+
+    <div class="image">
+      <div>
+        <video class="lozad" playsinline autoplay loop muted preload="none" width="100%">
+          <source data-src="work/bw.mp4" type="video/mp4" />
+        </video>
+      </div>
     </div>
 
     <div class="image">
