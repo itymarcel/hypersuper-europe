@@ -4,7 +4,7 @@ html, body {
   padding: 0;
   font-family: system-ui;
   box-sizing: border-box;
-  background-color: #f5f5f5;
+  background-color: rgb(242, 242, 242);
 }
 * {
   box-sizing: border-box;
@@ -62,6 +62,56 @@ div.image > div:not(.image-label) {
   line-height: 10px;
   text-transform: uppercase;
   font-weight: bold;
+}
+
+/* Title for each image/video (desktop): vertical, outside the frame on the left. */
+div.image > div.has-title {
+  overflow: visible;
+}
+
+.media-title {
+  position: absolute;
+  top: 5px;
+  right: calc(100% + 5px);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg); /* flip so it reads bottom to top */
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: black;
+}
+
+.media-name {
+  opacity: 0.5;
+}
+
+.media-type-before {
+  display: none;
+}
+
+/* Mute/unmute button on videos with sound. */
+.sound-toggle {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  color: black;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  background: black;
+  color: white;
 }
 
 /* div.image > div::before {
@@ -158,6 +208,45 @@ and (max-device-width : 812px) {
     flex-direction: column;
   }
   div.text {
-    margin: 10px;
+    margin: 10px 10px 20px 10px;
+  }
+
+  /* Mobile: title over the image, top-left. The text is filled with the same
+     image (background-clip: text), then inverted + thresholded so it always
+     contrasts with what's underneath. */
+  div.image > div.has-title {
+    overflow: hidden;
+  }
+
+  .media-title {
+    inset: 0;
+    padding: 5px 5px 0 5px;
+    z-index: 1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    white-space: normal;
+    line-height: 1.2;
+    color: transparent;
+    background-image: var(--title-bg);
+    background-size: cover;
+    background-position: center;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: invert(1) grayscale(1) contrast(9);
+  }
+
+  .media-type-before {
+    display: inline;
+  }
+  .media-type-after {
+    display: none;
+  }
+
+  /* Videos can't be used as a CSS background, so fall back to difference blending. */
+  .media-title.is-video {
+    color: white;
+    background: none;
+    filter: none;
+    mix-blend-mode: difference;
   }
 }

@@ -29,7 +29,7 @@
     <div class="text">
       <div class='header-info'>
         <div class="header-time">
-          <span id="time"></span>
+          Marcel Mueller, <span id="time"></span>
           <span id="weather" aria-label="Current weather" title="Current weather"></span>
         </div>
         <script>
@@ -152,6 +152,19 @@
       </div>
     </div>
 
+    <div class="image two">
+      <div>
+        <video class="lozad" playsinline autoplay loop muted preload="none" width="100%" data-sound>
+          <source data-src="work/motf.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div>
+        <video class="lozad" playsinline autoplay loop muted preload="none" width="100%" data-sound>
+          <source data-src="work/motf-medialift.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+
     <div class="image">
       <div><img class="lozad" loading="lazy" decoding="async" alt="Margate coast from inside the café" data-src="work/26820016.jpg" /></div>
     </div>
@@ -238,7 +251,7 @@
 
     <div class="image">
       <div>
-        <video class="lozad" playsinline controls loop preload="none" width="100%">
+        <video class="lozad" playsinline autoplay loop muted preload="none" width="100%" data-sound>
           <source data-src="work/reach.mp4" type="video/mp4" />
         </video>
       </div>
@@ -324,7 +337,7 @@
 
     <div class="image two">
       <div><img class="lozad" loading="lazy" decoding="async" alt="BFriends" data-src="work/bfriends.png" /></div>
-      <div><img class="lozad" loading="lazy" decoding="async" alt=Matalog" data-src="work/mtlg.jpg" /></div>
+      <div><img class="lozad" loading="lazy" decoding="async" alt="Matalog" data-src="work/mtlg.jpg" /></div>
     </div>
 
     <div class="image">
@@ -359,6 +372,87 @@
           }
         });
         observer.observe();
+      })();
+    </script>
+    <script>
+      // Sound toggle for videos marked with data-sound. Unmuting one mutes the others.
+      (function () {
+        const videos = [...document.querySelectorAll('video[data-sound]')];
+        const buttons = new Map();
+
+        const render = video => {
+          const button = buttons.get(video);
+          button.textContent = video.muted ? 'Turn Sound On' : 'Turn Sound Off';
+          button.setAttribute('aria-pressed', String(!video.muted));
+        };
+
+        videos.forEach(video => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'sound-toggle';
+          button.addEventListener('click', event => {
+            event.stopPropagation();
+            const unmute = video.muted;
+            if (unmute) {
+              videos.forEach(other => { if (other !== video) { other.muted = true; render(other); } });
+            }
+            video.muted = !unmute;
+            if (unmute) video.play().catch(() => {});
+            render(video);
+          });
+          buttons.set(video, button);
+          video.parentElement.appendChild(button);
+          render(video);
+        });
+      })();
+    </script>
+    <script>
+      // Titles: keyed by file name in titles.json, shown top-left over each image/video.
+      (function () {
+        const fileName = path => decodeURIComponent((path || '').split('/').pop());
+
+        // Give the title's text fill the same image, once the image has actually loaded.
+        document.querySelectorAll('div.image img').forEach(img => {
+          const setBg = () => {
+            if (img.currentSrc) img.parentElement.style.setProperty('--title-bg', `url(${JSON.stringify(img.currentSrc)})`);
+          };
+          if (img.complete && img.currentSrc) setBg();
+          img.addEventListener('load', setBg);
+        });
+
+        fetch('titles.json')
+          .then(response => response.ok ? response.json() : Promise.reject())
+          .then(titles => {
+            document.querySelectorAll('div.image img, div.image video').forEach(media => {
+              const source = media.tagName === 'VIDEO' ? media.querySelector('source') : media;
+              const path = source && (source.getAttribute('data-src') || source.getAttribute('src'));
+              const entry = titles[fileName(path)];
+              if (!entry || !entry.title) return;
+
+              const label = document.createElement('div');
+              label.className = 'media-title' + (media.tagName === 'VIDEO' ? ' is-video' : '');
+              // Desktop: "Title • TAG". Mobile: "TAG • Title" (CSS picks which tag span shows).
+              const span = (className, text) => {
+                const el = document.createElement('span');
+                el.className = className;
+                el.textContent = text;
+                return el;
+              };
+              const name = span('media-name', entry.title);
+              if (entry.type) {
+                label.append(
+                  span('media-type media-type-before', `${entry.type} • `),
+                  name,
+                  span('media-type media-type-after', ` • ${entry.type}`)
+                );
+              } else {
+                label.append(name);
+              }
+              media.parentElement.classList.add('has-title');
+              media.parentElement.appendChild(label);
+            });
+          })
+          .catch(() => {});
       })();
     </script>
   </body>
